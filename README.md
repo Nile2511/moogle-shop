@@ -36,3 +36,13 @@ Envie os arquivos e pastas deste projeto para o repositório GitHub conectado à
 - Filtro por categoria e busca.
 - Carrinho com quantidade, remoção e total calculado.
 - Produtos/preços temporários no `js/script.js`; ainda sem banco, estoque real, checkout ou pagamento.
+
+
+## Conectar catálogo ao Supabase
+1. No Supabase, copie a Project URL e a Publishable key (chave pública `sb_publishable_`).
+2. Abra `js/supabase-config.js` e substitua `COLE_AQUI_A_PROJECT_URL` e `COLE_AQUI_A_PUBLISHABLE_KEY`.
+3. Envie o arquivo atualizado ao GitHub; o Vercel fará novo deploy.
+4. A página tenta buscar produtos ativos na tabela `products`; se não conseguir ou a tabela estiver vazia, mantém os seis produtos demonstrativos.
+5. Para exibir fotos, use URL pública de imagem no campo `image_url`.
+
+A chave Publishable é apropriada para uso no navegador, mas a segurança depende das políticas RLS. Nunca use `service_role`/secret key no front-end. Esta etapa só lê produtos; cadastro administrativo, pedidos e pagamento ainda não estão implementados.
