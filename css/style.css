@@ -1,8 +1,12 @@
-/* NILE Shop — estilos personalizados. Tailwind CDN permanece no HTML nesta fase. */\n\nbody { background:#F6EAD5; color:#4A2C22; background-image:radial-gradient(rgba(74,44,34,.045) 1px,transparent 0); background-size:20px 20px; }
+/* NILE Shop — estilos personalizados. Tailwind CDN permanece no HTML nesta fase. */
+
+body { background:#F6EAD5; color:#4A2C22; background-image:radial-gradient(rgba(74,44,34,.045) 1px,transparent 0); background-size:20px 20px; }
     .stamp-border { border:2px dashed rgba(178,98,67,.45); }
     .category-btn { transition:all .25s cubic-bezier(.22,1,.36,1); }
     .category-btn:hover { transform:translateY(-4px); }
     .category-btn.active .icon-badge { background:#B26243; box-shadow:0 10px 22px -6px rgba(178,98,67,.55); transform:scale(1.05); }
     .category-btn.active .cat-label { color:#B26243; font-weight:700; }
     @keyframes fadeSlideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
-    .animate-fade-up { animation:fadeSlideUp .35s ease forwards; }\n
+    .animate-fade-up { animation:fadeSlideUp .35s ease forwards; }
+
+.product-art{height:190px;position:relative;background:linear-gradient(135deg,#EAD8B9,#FCF7EE 55%,#D9B69B);color:#4A2C22}.art-caption{position:absolute;bottom:12px;font-size:10px;letter-spacing:.22em;font-weight:700;color:rgba(74,44,34,.45)}.qty-btn{width:25px;height:25px;border-radius:50%;background:#EAD8B9;color:#4A2C22;font-weight:700;display:inline-flex;align-items:center;justify-content:center}.product-card{transition:transform .2s ease,box-shadow .2s ease}.product-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px rgba(74,44,34,.08)}

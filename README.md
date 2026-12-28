@@ -30,3 +30,9 @@ Esta é uma **prévia visual**. Catálogo, carrinho, cadastro de produtos, pedid
 ## Publicação pela Vercel
 
 Envie os arquivos e pastas deste projeto para o repositório GitHub conectado à Vercel. Como o site é estático nesta etapa, não precisa configurar comando de build.
+
+## Catálogo e carrinho (fase demonstrativa)
+- Catálogo JavaScript com produtos de exemplo.
+- Filtro por categoria e busca.
+- Carrinho com quantidade, remoção e total calculado.
+- Produtos/preços temporários no `js/script.js`; ainda sem banco, estoque real, checkout ou pagamento.

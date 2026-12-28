@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NILE Shop | Ateliê Geek & Artesanal</title>\n  <meta name="description" content="Ateliê geek e artesanal NILE: presentes criativos, peças autorais e encomendas especiais." />
+  <title>NILE Shop | Ateliê Geek & Artesanal</title>
+  <meta name="description" content="Ateliê geek e artesanal NILE: presentes criativos, peças autorais e encomendas especiais." />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +49,7 @@
         <div class="relative w-full">
           <input id="searchInput" type="text" placeholder="Buscar bolsas, velas, acessórios..."
             class="w-full bg-cream-light border border-espresso/20 rounded-full py-2.5 pl-4 pr-11 text-sm text-espresso placeholder-espresso/50 focus:outline-none focus:border-espresso focus:ring-2 focus:ring-espresso/15 transition"/>
-          <button type="button" onclick="showToast('Nosso catálogo está sendo preparado!')" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-espresso text-cream p-1.5 rounded-full hover:bg-espresso-light transition" aria-label="Buscar">
+          <button type="button" onclick="applySearch()" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-espresso text-cream p-1.5 rounded-full hover:bg-espresso-light transition" aria-label="Buscar">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
           </button>
         </div>
@@ -110,6 +111,7 @@
         </div>
         <div class="mt-8 flex items-center justify-center gap-3"><span id="activeFilterLabel" class="text-xs sm:text-sm font-medium text-espresso/80 bg-cream-light px-4 py-1.5 rounded-full border border-espresso/15">Selecionado: <strong class="text-espresso">Todas as Categorias</strong></span><button id="resetFilterBtn" onclick="filterCategory('todos')" class="hidden text-xs font-bold text-terracotta underline">Limpar seleção</button></div>
         <div id="categoryStatusBox" class="mt-6 max-w-3xl mx-auto"></div>
+        <div class="mt-10"><div class="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-3 mb-6"><div><span class="text-xs font-bold uppercase tracking-[0.22em] text-terracotta">Seleção NILE</span><h3 class="font-serif text-2xl sm:text-3xl font-bold mt-1">Peças do Ateliê</h3><p class="text-sm text-espresso/70 mt-1">Produtos demonstrativos para estruturar o catálogo. Os preços e itens podem ser editados depois.</p></div><span id="productResultCount" class="text-xs text-espresso/70 bg-cream-light border border-espresso/15 rounded-full px-3 py-1.5">6 produtos</span></div><div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div><div id="emptyProducts" class="hidden text-center py-12 bg-cream-light rounded-2xl border border-espresso/15"><h4 class="font-serif text-xl font-bold">Nenhum produto encontrado</h4><p class="text-sm mt-2">Tente outra categoria ou palavra-chave.</p></div></div>
       </div>
     </section>
     <section class="bg-cream-light border-y border-espresso/15 py-12 mt-4"><div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-center">
@@ -125,7 +127,7 @@
     </div>
     <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-cream/60 gap-2"><p>© 2026 NILE Shop. Todos os direitos reservados.</p><p>Prévia visual da loja • Catálogo em preparação</p></div>
   </div></footer>
-  <div id="cartDrawer" class="fixed inset-0 z-50 hidden"><div onclick="toggleCart()" class="absolute inset-0 bg-espresso-dark/60 backdrop-blur-xs"></div><div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream-light shadow-2xl flex flex-col justify-between p-6 border-l border-espresso/20"><div><div class="flex items-center justify-between pb-4 border-b border-espresso/15"><div><h3 class="font-serif font-bold text-xl">Sua Sacola</h3><p class="text-xs text-terracotta">Encomenda preparada com carinho</p></div><button onclick="toggleCart()" class="p-2 rounded-full hover:bg-espresso/10" aria-label="Fechar sacola">✕</button></div><div class="py-12 text-center space-y-3"><div class="w-14 h-14 mx-auto rounded-full bg-cream-dark/70 flex items-center justify-center text-2xl">▱</div><h4 class="font-serif font-bold text-base">Sua sacola está vazia</h4><p class="text-xs sm:text-sm max-w-xs mx-auto">Os produtos aparecerão aqui quando o catálogo estiver disponível.</p></div></div><div class="pt-4 border-t border-espresso/15"><button onclick="toggleCart()" class="w-full bg-espresso hover:bg-espresso-light text-cream font-bold py-3.5 rounded-full">Continuar Explorando</button></div></div></div>
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden"><div onclick="toggleCart()" class="absolute inset-0 bg-espresso-dark/60 backdrop-blur-xs"></div><div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream-light shadow-2xl flex flex-col justify-between p-6 border-l border-espresso/20"><div><div class="flex items-center justify-between pb-4 border-b border-espresso/15"><div><h3 class="font-serif font-bold text-xl">Sua Sacola</h3><p class="text-xs text-terracotta">Encomenda preparada com carinho</p></div><button onclick="toggleCart()" class="p-2 rounded-full hover:bg-espresso/10" aria-label="Fechar sacola">✕</button></div><div id="cartItems" class="py-5 space-y-4 max-h-[55vh] overflow-y-auto"><div class="py-10 text-center space-y-3"><div class="w-14 h-14 mx-auto rounded-full bg-cream-dark/70 flex items-center justify-center text-2xl">▱</div><h4 class="font-serif font-bold text-base">Sua sacola está vazia</h4><p class="text-xs sm:text-sm max-w-xs mx-auto">Explore as peças do ateliê e adicione seus favoritos.</p></div></div></div><div class="pt-4 border-t border-espresso/15 space-y-3"><div class="flex justify-between font-bold"><span>Total estimado</span><span id="cartTotal">R$ 0,00</span></div><button onclick="checkoutDemo()" class="w-full bg-terracotta hover:bg-espresso-light text-white font-bold py-3.5 rounded-full">Finalizar pedido</button><button onclick="toggleCart()" class="w-full bg-espresso hover:bg-espresso-light text-cream font-bold py-3 rounded-full">Continuar Explorando</button><p class="text-[10px] text-center text-espresso/60">Prévia: checkout e pagamento ainda não conectados.</p></div></div></div>
   <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none"><div class="bg-espresso text-cream px-5 py-3.5 rounded-2xl shadow-xl border border-cream/15 flex items-center gap-3 text-sm font-medium"><span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span><span id="toastMessage">Ação realizada!</span></div></div>
   <script src="js/script.js" defer></script>
 </body>
