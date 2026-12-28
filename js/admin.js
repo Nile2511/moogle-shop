@@ -1,5 +1,6 @@
 
 // NILE Shop — painel administrativo completo
+// NILE Admin - edição e exclusão de produtos
 
 const db = supabase.createClient(
   window.NILE_SUPABASE_URL,
