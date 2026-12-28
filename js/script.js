@@ -1,5 +1,5 @@
 
- // NILE Shop — catálogo Supabase, galeria de produtos e carrinho local.
+// NILE Shop — catálogo Supabase, galeria otimizada e carrinho local.
 
 let products = [
   {id:1,name:'Bolsa Élfica — edição artesanal',category:'bolsas',price:89.90,icon:'✧',desc:'Bolsa autoral inspirada em mundos de fantasia.'},
@@ -15,6 +15,9 @@ let cart = [];
 let detailProduct = null;
 let detailImageIndex = 0;
 let cardImageIndexes = {};
+
+// Cache global das imagens já carregadas.
+const imageCache = new Map();
 
 const demoProducts = [...products];
 
@@ -37,6 +40,50 @@ const money = v => Number(v).toLocaleString('pt-BR', {
   style:'currency',
   currency:'BRL'
 });
+
+// Pré-carrega uma imagem e mantém no cache.
+function preloadImage(url) {
+  if (!url) return Promise.resolve(null);
+
+  if (imageCache.has(url)) {
+    return imageCache.get(url);
+  }
+
+  const promise = new Promise(resolve => {
+    const img = new Image();
+
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+
+    img.src = url;
+  });
+
+  imageCache.set(url, promise);
+  return promise;
+}
+
+// Pré-carrega as fotos dos produtos em segundo plano.
+function preloadProductImages(productList) {
+  const urls = productList.flatMap(p =>
+    p.images?.length ? p.images : p.image ? [p.image] : []
+  );
+
+  [...new Set(urls)].forEach(url => preloadImage(url));
+}
+
+// Aguarda a foto estar pronta antes de trocar a imagem exibida.
+async function showLoadedImage(imgElement, url) {
+  if (!imgElement || !url) return;
+
+  const cached = await preloadImage(url);
+
+  if (!cached) {
+    imgElement.src = url;
+    return;
+  }
+
+  imgElement.src = cached.src;
+}
 
 // Carrega produtos e imagens adicionais do Supabase.
 async function loadSupabaseProducts() {
@@ -88,12 +135,7 @@ async function loadSupabaseProducts() {
         .map(img => img.image_url)
         .filter(Boolean);
 
-      const allImages = [
-        p.image_url,
-        ...extraImages
-      ].filter(Boolean);
-
-      const uniqueImages = [...new Set(allImages)];
+      const allImages = [p.image_url,...extraImages].filter(Boolean);
 
       return {
         id:p.id,
@@ -103,11 +145,14 @@ async function loadSupabaseProducts() {
         stock:Number(p.stock ?? 0),
         icon:'✧',
         image:p.image_url,
-        images:uniqueImages,
+        images:[...new Set(allImages)],
         category:p.categories?.slug || 'outros',
         categoryLabel:p.categories?.name || 'Outros'
       };
     });
+
+    // Inicia o download das fotos assim que os dados chegam.
+    preloadProductImages(products);
 
     renderProducts();
 
@@ -123,9 +168,9 @@ function createProductModal() {
   if (document.getElementById('productModal')) return;
 
   const modal = document.createElement('div');
-  modal.id = 'productModal';
 
-  modal.className = 'hidden fixed inset-0 z-[100] bg-black/70 p-4 flex items-center justify-center';
+  modal.id = 'productModal';
+  modal.className = 'hidden fixed inset-0 z-[100] bg-black/70 p-4 items-center justify-center';
 
   modal.innerHTML = `
     <div class="bg-cream-light rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative shadow-2xl">
@@ -138,8 +183,7 @@ function createProductModal() {
       <div class="grid md:grid-cols-2 gap-6 p-5 sm:p-8">
 
         <div>
-          <div id="detailGalleryMain"
-            class="relative w-full aspect-square bg-cream-dark rounded-xl overflow-hidden flex items-center justify-center">
+          <div class="relative w-full aspect-square bg-cream-dark rounded-xl overflow-hidden">
 
             <img id="detailMainImage"
               class="w-full h-full object-cover"
@@ -198,9 +242,7 @@ function renderProducts() {
   const grid = document.getElementById('productGrid');
   if (!grid) return;
 
-  const term = (document.getElementById('searchInput')?.value || '')
-    .trim()
-    .toLowerCase();
+  const term = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
   const list = products.filter(p =>
     (activeCategory === 'todos' || p.category === activeCategory) &&
@@ -208,12 +250,7 @@ function renderProducts() {
   );
 
   grid.innerHTML = list.map(p => {
-    const images = p.images?.length
-      ? p.images
-      : p.image
-        ? [p.image]
-        : [];
-
+    const images = p.images?.length ? p.images : p.image ? [p.image] : [];
     const available = Number(p.stock ?? 0) > 0;
     const imageIndex = cardImageIndexes[p.id] || 0;
     const currentImage = images[imageIndex] || images[0];
@@ -254,31 +291,22 @@ function renderProducts() {
         </div>
 
         <div class="p-5 flex flex-col flex-1">
-
-          <span class="text-[10px] font-bold uppercase tracking-widest text-terracotta">
-            ${categoryLabel(p)}
-          </span>
+          <span class="text-[10px] font-bold uppercase tracking-widest text-terracotta">${categoryLabel(p)}</span>
 
           <h4 class="font-serif font-bold text-lg mt-1 cursor-pointer hover:text-terracotta transition"
-            onclick="openProduct('${String(p.id)}')">
-            ${p.name}
-          </h4>
+            onclick="openProduct('${String(p.id)}')">${p.name}</h4>
 
-          <p class="text-sm text-espresso/70 mt-2 flex-1">
-            ${p.desc}
-          </p>
+          <p class="text-sm text-espresso/70 mt-2 flex-1">${p.desc}</p>
 
           <div class="flex items-center justify-between gap-3 mt-5">
             <strong class="text-lg">${money(p.price)}</strong>
 
-            <button
-              onclick="addToCart('${String(p.id)}')"
+            <button onclick="addToCart('${String(p.id)}')"
               ${!available?'disabled':''}
               class="bg-espresso text-cream px-4 py-2.5 rounded-full text-xs font-bold hover:bg-terracotta transition ${!available?'opacity-50 cursor-not-allowed':''}">
               ${available?'Adicionar +':'Esgotado'}
             </button>
           </div>
-
         </div>
       </article>
     `;
@@ -287,9 +315,7 @@ function renderProducts() {
   document.getElementById('emptyProducts')?.classList.toggle('hidden',list.length > 0);
 
   const count = document.getElementById('productResultCount');
-  if (count) {
-    count.textContent = `${list.length} ${list.length===1?'produto':'produtos'}`;
-  }
+  if (count) count.textContent = `${list.length} ${list.length===1?'produto':'produtos'}`;
 }
 
 // Troca de foto no card.
@@ -329,17 +355,13 @@ function openProduct(id) {
 
   const available = Number(p.stock ?? 0) > 0;
 
-  document.getElementById('detailAvailability').textContent =
-    available ? 'Disponível' : 'Esgotado';
+  document.getElementById('detailAvailability').textContent = available ? 'Disponível' : 'Esgotado';
 
   document.getElementById('detailAvailability').className =
     available ? 'text-sm mt-5 font-bold text-green-700' : 'text-sm mt-5 font-bold text-red-700';
 
   const addButton = document.getElementById('detailAddButton');
   addButton.disabled = !available;
-  addButton.className =
-    `mt-6 bg-espresso text-cream px-6 py-3 rounded-full font-bold hover:bg-terracotta transition ${!available?'opacity-50 cursor-not-allowed':''}`;
-
   addButton.textContent = available ? 'Adicionar à sacola' : 'Produto esgotado';
   addButton.onclick = () => addToCart(p.id);
 
@@ -352,7 +374,7 @@ function openProduct(id) {
   document.body.style.overflow = 'hidden';
 }
 
-// Atualiza a imagem principal e miniaturas do modal.
+// Atualiza a imagem principal e miniaturas.
 function updateDetailGallery() {
   if (!detailProduct) return;
 
@@ -368,7 +390,7 @@ function updateDetailGallery() {
   const thumbs = document.getElementById('detailThumbnails');
 
   if (images.length) {
-    mainImage.src = images[detailImageIndex] || images[0];
+    showLoadedImage(mainImage,images[detailImageIndex] || images[0]);
     mainImage.classList.remove('hidden');
   } else {
     mainImage.removeAttribute('src');
@@ -382,7 +404,7 @@ function updateDetailGallery() {
     ? images.map((img,i) => `
         <button onclick="selectDetailImage(${i})"
           class="shrink-0 rounded-lg overflow-hidden border-2 ${i===detailImageIndex?'border-terracotta':'border-transparent'}">
-          <img src="${img}" class="w-16 h-16 object-cover" alt="Miniatura ${i+1}">
+          <img src="${img}" loading="eager" class="w-16 h-16 object-cover" alt="Miniatura ${i+1}">
         </button>
       `).join('')
     : '';
@@ -401,6 +423,7 @@ function changeDetailImage(direction) {
   if (images.length <= 1) return;
 
   detailImageIndex = (detailImageIndex + direction + images.length) % images.length;
+
   updateDetailGallery();
 }
 
@@ -582,9 +605,7 @@ document.addEventListener('DOMContentLoaded',() => {
 
   const input = document.getElementById('searchInput');
 
-  if (input) {
-    input.addEventListener('input',renderProducts);
-  }
+  if (input) input.addEventListener('input',renderProducts);
 
   document.addEventListener('keydown',e => {
     if (e.key === 'Escape') closeProduct();
