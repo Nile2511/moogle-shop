@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NILE Shop | Ateliê Geek & Artesanal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        colors: {
+          cream: { light: '#FCF7EE', DEFAULT: '#F6EAD5', dark: '#EAD8B9', card: '#FFFDF9' },
+          espresso: { DEFAULT: '#4A2C22', light: '#6A4235', dark: '#321C15' },
+          terracotta: { DEFAULT: '#B26243', light: '#C87B5D' },
+          accent: '#A77B45'
+        },
+        fontFamily: { serif: ['Fraunces', 'serif'], sans: ['Plus Jakarta Sans', 'sans-serif'] }
+      }}
+    }
+  </script>
+  <style>
+    body { background:#F6EAD5; color:#4A2C22; background-image:radial-gradient(rgba(74,44,34,.045) 1px,transparent 0); background-size:20px 20px; }
+    .stamp-border { border:2px dashed rgba(178,98,67,.45); }
+    .category-btn { transition:all .25s cubic-bezier(.22,1,.36,1); }
+    .category-btn:hover { transform:translateY(-4px); }
+    .category-btn.active .icon-badge { background:#B26243; box-shadow:0 10px 22px -6px rgba(178,98,67,.55); transform:scale(1.05); }
+    .category-btn.active .cat-label { color:#B26243; font-weight:700; }
+    @keyframes fadeSlideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+    .animate-fade-up { animation:fadeSlideUp .35s ease forwards; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-espresso selection:text-cream min-h-screen flex flex-col">
+  <div class="bg-espresso text-cream text-xs sm:text-sm py-2.5 px-4 text-center tracking-wide font-medium">
+    ✦ Um refúgio para quem coleciona histórias, cria coisas e ama universos geek ✦
+  </div>
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-espresso/15 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 sm:h-24 flex items-center justify-between gap-4">
+      <a href="#" onclick="filterCategory('todos');return false" class="flex items-center gap-3.5 group">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 group-hover:rotate-[-4deg] transition-transform">
+          <svg viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Símbolo NILE">
+            <circle cx="100" cy="100" r="94" fill="#F6EAD5" stroke="#B26243" stroke-width="5" stroke-dasharray="12 5"/>
+            <circle cx="100" cy="100" r="78" fill="none" stroke="#4A2C22" stroke-width="2"/>
+            <path d="M62 125V75L100 119V75M119 125V75H140Q158 75 158 94Q158 111 140 111H119" fill="none" stroke="#4A2C22" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M100 42l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#B26243"/>
+            <circle cx="100" cy="100" r="4" fill="#B26243"/>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-serif font-bold text-lg sm:text-2xl tracking-tight text-espresso leading-none">NILE SHOP</span>
+          <span class="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.2em] text-terracotta mt-1">Ateliê Geek • Artesanal</span>
+        </div>
+      </a>
+      <div class="hidden md:flex flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <input id="searchInput" type="text" placeholder="Buscar bolsas, velas, acessórios..."
+            class="w-full bg-cream-light border border-espresso/20 rounded-full py-2.5 pl-4 pr-11 text-sm text-espresso placeholder-espresso/50 focus:outline-none focus:border-espresso focus:ring-2 focus:ring-espresso/15 transition"/>
+          <button type="button" onclick="showToast('Nosso catálogo está sendo preparado!')" class="absolute right-1.5 top-1/2 -translate-y-1/2 bg-espresso text-cream p-1.5 rounded-full hover:bg-espresso-light transition" aria-label="Buscar">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#categorias" class="hidden sm:inline-flex items-center text-sm font-semibold text-espresso hover:text-terracotta px-3 py-2 rounded-full transition">Categorias</a>
+        <button type="button" onclick="toggleCart()" class="relative inline-flex items-center gap-2 bg-espresso text-cream px-4 py-2.5 rounded-full text-sm font-semibold hover:bg-espresso-light active:scale-95 transition shadow-xs">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+          <span class="hidden sm:inline">Sacola</span><span id="cartCount" class="bg-terracotta text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="flex-1">
+    <section class="relative overflow-hidden pt-6 pb-10 sm:pt-10 sm:pb-14">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="bg-cream-light rounded-3xl p-6 sm:p-10 lg:p-14 border border-espresso/15 shadow-sm relative overflow-hidden">
+          <div class="hidden sm:flex items-center gap-2 stamp-border rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-terracotta absolute top-6 right-6 rotate-2 bg-cream/80">✦ Correio Criativo NILE</div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+              <div class="inline-flex items-center gap-2 bg-cream-dark/70 text-espresso px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider"><span class="w-2 h-2 rounded-full bg-terracotta"></span>Ateliê Geek & Encomendas Especiais</div>
+              <h1 class="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-espresso leading-[1.15]">Peças autorais para trazer um pouco dos seus universos favoritos para o dia a dia.</h1>
+              <p class="text-espresso/80 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 leading-relaxed">Artesanato, presentes criativos e encomendas especiais com personalidade geek e acabamento feito com carinho.</p>
+              <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+                <a href="#categorias" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-espresso text-cream font-semibold px-7 py-3.5 rounded-full hover:bg-espresso-light transition shadow-sm">Explorar Categorias <span>↘</span></a>
+                <button type="button" onclick="filterCategory('kits');document.getElementById('categorias').scrollIntoView({behavior:'smooth'})" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-transparent border-2 border-espresso text-espresso font-semibold px-7 py-3 rounded-full hover:bg-espresso hover:text-cream transition">Ver Kits Presenteáveis</button>
+              </div>
+            </div>
+            <div class="lg:col-span-5">
+              <div class="bg-cream rounded-2xl p-5 border border-espresso/15 shadow-inner">
+                <div class="grid grid-cols-2 gap-3.5">
+                  <button onclick="filterCategory('velas');document.getElementById('categorias').scrollIntoView({behavior:'smooth'})" class="bg-cream-card rounded-2xl p-4 border border-espresso/15 flex flex-col items-center text-center hover:border-terracotta transition">
+                    <div class="w-16 h-16 rounded-full bg-cream-dark/70 flex items-center justify-center mb-2.5 text-espresso text-2xl">♨</div><span class="font-serif font-bold text-sm">Aromas & Banho</span><span class="text-xs text-terracotta mt-0.5">Velas e Sabonetes</span>
+                  </button>
+                  <button onclick="filterCategory('bolsas');document.getElementById('categorias').scrollIntoView({behavior:'smooth'})" class="bg-cream-card rounded-2xl p-4 border border-espresso/15 flex flex-col items-center text-center hover:border-terracotta transition">
+                    <div class="w-16 h-16 rounded-full bg-cream-dark/70 flex items-center justify-center mb-2.5 text-espresso text-2xl">▱</div><span class="font-serif font-bold text-sm">Costura Autoral</span><span class="text-xs text-terracotta mt-0.5">Bolsas & Necessaires</span>
+                  </button>
+                  <div class="col-span-2 bg-cream-card rounded-2xl p-4 border border-espresso/15 flex items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5"><div class="w-12 h-12 rounded-full bg-cream-dark/70 flex items-center justify-center text-espresso text-2xl">✧</div><div><span class="font-serif font-bold text-sm sm:text-base block">Kits Presenteáveis</span><span class="text-xs text-terracotta">Combos especiais e encomendas</span></div></div>
+                    <button onclick="filterCategory('kits');document.getElementById('categorias').scrollIntoView({behavior:'smooth'})" class="bg-espresso text-cream text-xs font-bold px-4 py-2 rounded-full hover:bg-espresso-light transition">Ver Kits</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="categorias" class="py-8 sm:py-12 scroll-mt-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10"><span class="text-xs font-bold uppercase tracking-[0.22em] text-terracotta">Seções do Ateliê</span><h2 class="font-serif text-2xl sm:text-3xl font-bold text-espresso mt-1.5">Navegue por Categorias</h2><p class="text-sm text-espresso/75 mt-2">Escolha uma categoria para explorar o catálogo.</p></div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-6">
+          <button onclick="filterCategory('bolsas')" data-cat="bolsas" class="category-btn group flex flex-col items-center p-4 rounded-2xl bg-cream-light/80 hover:bg-cream-light border border-espresso/15"><div class="icon-badge w-20 h-20 rounded-full bg-espresso text-cream flex items-center justify-center shadow-md mb-3.5 text-3xl transition-all">▱</div><span class="cat-label font-serif font-semibold text-base">Bolsas</span><span class="text-[11px] text-espresso/65 mt-0.5">Totes & Tiracolo</span></button>
+          <button onclick="filterCategory('velas')" data-cat="velas" class="category-btn group flex flex-col items-center p-4 rounded-2xl bg-cream-light/80 hover:bg-cream-light border border-espresso/15"><div class="icon-badge w-20 h-20 rounded-full bg-espresso text-cream flex items-center justify-center shadow-md mb-3.5 text-3xl transition-all">♨</div><span class="cat-label font-serif font-semibold text-base">Velas</span><span class="text-[11px] text-espresso/65 mt-0.5">Cera Vegetal</span></button>
+          <button onclick="filterCategory('necessaires')" data-cat="necessaires" class="category-btn group flex flex-col items-center p-4 rounded-2xl bg-cream-light/80 hover:bg-cream-light border border-espresso/15"><div class="icon-badge w-20 h-20 rounded-full bg-espresso text-cream flex items-center justify-center shadow-md mb-3.5 text-3xl transition-all">▣</div><span class="cat-label font-serif font-semibold text-base">Necessaires</span><span class="text-[11px] text-espresso/65 mt-0.5">Estojos & Organizadores</span></button>
+          <button onclick="filterCategory('sabonetes')" data-cat="sabonetes" class="category-btn group flex flex-col items-center p-4 rounded-2xl bg-cream-light/80 hover:bg-cream-light border border-espresso/15"><div class="icon-badge w-20 h-20 rounded-full bg-espresso text-cream flex items-center justify-center shadow-md mb-3.5 text-3xl transition-all">◈</div><span class="cat-label font-serif font-semibold text-base">Sabonetes</span><span class="text-[11px] text-espresso/65 mt-0.5">Saboaria Botânica</span></button>
+          <button onclick="filterCategory('kits')" data-cat="kits" class="category-btn group flex flex-col items-center p-4 rounded-2xl bg-cream-light/80 hover:bg-cream-light border border-espresso/15"><div class="icon-badge w-20 h-20 rounded-full bg-espresso text-cream flex items-center justify-center shadow-md mb-3.5 text-3xl transition-all">✧</div><span class="cat-label font-serif font-semibold text-base">Kits</span><span class="text-[11px] text-espresso/65 mt-0.5">Combos Presente</span></button>
+          <button onclick="filterCategory('3dprint')" data-cat="3dprint" class="category-btn group flex flex-col items-center p-4 rounded-2xl bg-cream-light/80 hover:bg-cream-light border border-espresso/15"><div class="icon-badge w-20 h-20 rounded-full bg-espresso text-cream flex items-center justify-center shadow-md mb-3.5 text-3xl transition-all">⬡</div><span class="cat-label font-serif font-semibold text-base">3D Print</span><span class="text-[11px] text-espresso/65 mt-0.5">Peças & Personalizados</span></button>
+        </div>
+        <div class="mt-8 flex items-center justify-center gap-3"><span id="activeFilterLabel" class="text-xs sm:text-sm font-medium text-espresso/80 bg-cream-light px-4 py-1.5 rounded-full border border-espresso/15">Selecionado: <strong class="text-espresso">Todas as Categorias</strong></span><button id="resetFilterBtn" onclick="filterCategory('todos')" class="hidden text-xs font-bold text-terracotta underline">Limpar seleção</button></div>
+        <div id="categoryStatusBox" class="mt-6 max-w-3xl mx-auto"></div>
+      </div>
+    </section>
+    <section class="bg-cream-light border-y border-espresso/15 py-12 mt-4"><div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8"><div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-center">
+      <div class="p-6 sm:p-8 rounded-2xl bg-cream/60 border border-espresso/15 shadow-xs"><div class="w-12 h-12 mx-auto rounded-full bg-espresso text-cream flex items-center justify-center mb-3.5 text-xl">✉</div><h4 class="font-serif font-bold text-lg">Embalagem com Identidade</h4><p class="text-sm text-espresso/75 mt-2 leading-relaxed">Cada pedido preparado com cuidado, pronto para presentear ou guardar.</p></div>
+      <div class="p-6 sm:p-8 rounded-2xl bg-cream/60 border border-espresso/15 shadow-xs"><div class="w-12 h-12 mx-auto rounded-full bg-espresso text-cream flex items-center justify-center mb-3.5 text-xl">⚒</div><h4 class="font-serif font-bold text-lg">Produção Autoral</h4><p class="text-sm text-espresso/75 mt-2 leading-relaxed">Costura criativa, saboaria, velas e peças especiais feitas no ateliê.</p></div>
+    </div></div></section>
+  </main>
+  <footer class="bg-espresso text-cream pt-12 pb-8"><div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-cream/15">
+      <div><span class="font-serif font-bold text-xl tracking-wide block">NILE SHOP</span><span class="text-xs uppercase tracking-[0.2em] text-terracotta-light font-semibold">Ateliê Geek • Artesanal</span><p class="text-sm text-cream/95 mt-3 leading-relaxed">Um pequeno universo de produtos criativos, presentes e peças autorais.</p><p class="text-xs text-cream/60 mt-4">Instagram e e-mail serão adicionados após definir os canais oficiais.</p></div>
+      <div><h5 class="font-serif font-bold text-base mb-3">Categorias</h5><ul class="space-y-2 text-sm text-cream/80"><li><button onclick="goCategory('bolsas')">Bolsas Artesanais</button></li><li><button onclick="goCategory('velas')">Velas Aromáticas</button></li><li><button onclick="goCategory('necessaires')">Necessaires</button></li><li><button onclick="goCategory('sabonetes')">Sabonetes Naturais</button></li><li><button onclick="goCategory('kits')">Kits Presente</button></li><li><button onclick="goCategory('3dprint')">Impressão 3D</button></li></ul></div>
+      <div><h5 class="font-serif font-bold text-base mb-3">Novidades do Ateliê</h5><p class="text-sm text-cream/75 mb-3">O catálogo está sendo preparado. Em breve, novidades e lançamentos por aqui.</p><div class="stamp-border rounded-xl p-3 text-xs text-cream/75">✦ NILE • Feito com criatividade</div></div>
+    </div>
+    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-cream/60 gap-2"><p>© 2026 NILE Shop. Todos os direitos reservados.</p><p>Prévia visual da loja • Catálogo em preparação</p></div>
+  </div></footer>
+  <div id="cartDrawer" class="fixed inset-0 z-50 hidden"><div onclick="toggleCart()" class="absolute inset-0 bg-espresso-dark/60 backdrop-blur-xs"></div><div class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-cream-light shadow-2xl flex flex-col justify-between p-6 border-l border-espresso/20"><div><div class="flex items-center justify-between pb-4 border-b border-espresso/15"><div><h3 class="font-serif font-bold text-xl">Sua Sacola</h3><p class="text-xs text-terracotta">Encomenda preparada com carinho</p></div><button onclick="toggleCart()" class="p-2 rounded-full hover:bg-espresso/10" aria-label="Fechar sacola">✕</button></div><div class="py-12 text-center space-y-3"><div class="w-14 h-14 mx-auto rounded-full bg-cream-dark/70 flex items-center justify-center text-2xl">▱</div><h4 class="font-serif font-bold text-base">Sua sacola está vazia</h4><p class="text-xs sm:text-sm max-w-xs mx-auto">Os produtos aparecerão aqui quando o catálogo estiver disponível.</p></div></div><div class="pt-4 border-t border-espresso/15"><button onclick="toggleCart()" class="w-full bg-espresso hover:bg-espresso-light text-cream font-bold py-3.5 rounded-full">Continuar Explorando</button></div></div></div>
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none"><div class="bg-espresso text-cream px-5 py-3.5 rounded-2xl shadow-xl border border-cream/15 flex items-center gap-3 text-sm font-medium"><span class="w-2.5 h-2.5 rounded-full bg-terracotta"></span><span id="toastMessage">Ação realizada!</span></div></div>
+  <script>
+    function renderCategoryStatus(category) {
+      const box=document.getElementById('categoryStatusBox'); if(!box)return;
+      if(category==='3dprint'){box.innerHTML=`<div class="animate-fade-up bg-cream-light rounded-3xl p-6 sm:p-8 border-2 border-dashed border-espresso/30 text-center"><span class="inline-flex bg-espresso text-cream text-[11px] font-bold uppercase tracking-widest px-3.5 py-1 rounded-full mb-3">Seção especial</span><h3 class="font-serif text-xl sm:text-2xl font-bold">Oficina de Impressão 3D</h3><p class="text-sm sm:text-base mt-2 max-w-xl mx-auto">Peças personalizadas e projetos criativos em impressão 3D. O catálogo desta seção estará disponível em breve.</p></div>`;return;}
+      const titles={todos:'Catálogo do Ateliê em Preparação',bolsas:'Coleção de Bolsas Artesanais em Preparação',velas:'Coleção de Velas Aromáticas em Preparação',necessaires:'Coleção de Necessaires em Preparação',sabonetes:'Coleção de Sabonetes Naturais em Preparação',kits:'Kits Presenteáveis em Preparação'};
+      box.innerHTML=`<div class="animate-fade-up bg-cream-light rounded-3xl p-6 sm:p-8 border border-dashed border-terracotta/50 text-center"><div class="inline-flex w-10 h-10 rounded-full bg-cream-dark/70 items-center justify-center mb-3">✦</div><h3 class="font-serif text-xl sm:text-2xl font-bold">${titles[category]||'Catálogo em Preparação'}</h3><p class="text-sm sm:text-base mt-2 max-w-lg mx-auto">Em breve, novidades e encomendas saindo do ateliê. Acompanhe o lançamento da NILE Shop!</p></div>`;
+    }
+    function filterCategory(category){document.querySelectorAll('.category-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.cat===category));const names={todos:'Todas as Categorias',bolsas:'Bolsas Artesanais',velas:'Velas Aromáticas',necessaires:'Necessaires',sabonetes:'Sabonetes Naturais',kits:'Kits Presenteáveis','3dprint':'Impressão 3D'};const label=document.getElementById('activeFilterLabel');if(label)label.innerHTML=`Selecionado: <strong class="text-espresso">${names[category]||category}</strong>`;const reset=document.getElementById('resetFilterBtn');if(reset)reset.classList.toggle('hidden',category==='todos');renderCategoryStatus(category);}
+    function goCategory(category){filterCategory(category);document.getElementById('categorias').scrollIntoView({behavior:'smooth'});}
+    function toggleCart(){document.getElementById('cartDrawer')?.classList.toggle('hidden');}
+    let toastTimeout;function showToast(msg){const toast=document.getElementById('toast'),msgEl=document.getElementById('toastMessage');if(!toast||!msgEl)return;msgEl.textContent=msg;toast.classList.remove('translate-y-24','opacity-0');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>toast.classList.add('translate-y-24','opacity-0'),3200);}
+    document.addEventListener('DOMContentLoaded',()=>{renderCategoryStatus('todos');const input=document.getElementById('searchInput');if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();showToast('Nosso catálogo está sendo preparado!');}});});
+  </script>
+</body>
+</html>
