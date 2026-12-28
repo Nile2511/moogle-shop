@@ -1,0 +1,1 @@
+Coloque nesta pasta as fotos dos produtos, banners e imagens da loja.\nPrefira nomes simples, por exemplo: bolsa-cogumelo.jpg ou vela-lavanda.webp.\n
