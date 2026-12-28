@@ -1,6 +1,6 @@
 
 // NILE Shop — painel administrativo completo
-// NILE Admin - edição e exclusão de produtos
+// Login, cadastro, edição, exclusão e galeria de fotos
 
 const db = supabase.createClient(
   window.NILE_SUPABASE_URL,
@@ -19,6 +19,12 @@ const productList = document.getElementById("productList");
 const formMsg = document.getElementById("formMsg");
 const saveButton = document.getElementById("saveProductBtn");
 
+const imageInput = document.getElementById("prodImage");
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const MAX_IMAGES = 5;
+const STORAGE_BUCKET = "nile-products";
+
 let editingProductId = null;
 let editingProductActive = true;
 let productsCache = [];
@@ -32,16 +38,20 @@ function message(element, text, error = false) {
 
 function resetForm() {
   productForm.reset();
+
   document.getElementById("prodStock").value = 0;
 
   editingProductId = null;
   editingProductActive = true;
 
-  saveButton.textContent = "Enviar foto e cadastrar produto";
+  saveButton.textContent = "Enviar fotos e cadastrar produto";
   formMsg.textContent = "";
 
   const cancelButton = document.getElementById("cancelEditBtn");
-  if (cancelButton) cancelButton.classList.add("hidden");
+
+  if (cancelButton) {
+    cancelButton.classList.add("hidden");
+  }
 }
 
 async function checkAdmin(user) {
@@ -66,6 +76,7 @@ async function showAdmin(user) {
 
   loginPanel.classList.add("hidden");
   adminPanel.classList.remove("hidden");
+
   adminEmail.textContent = user.email || "Administrador";
 
   await loadCategories();
@@ -99,6 +110,7 @@ loginForm.addEventListener("submit", async (event) => {
 
 logoutBtn.addEventListener("click", async () => {
   await db.auth.signOut();
+
   adminPanel.classList.add("hidden");
   loginPanel.classList.remove("hidden");
 });
@@ -118,10 +130,12 @@ async function loadCategories() {
 
   select.innerHTML = '<option value="">Selecione uma categoria</option>';
 
-  data.forEach(category => {
+  (data || []).forEach(category => {
     const option = document.createElement("option");
+
     option.value = category.id;
     option.textContent = category.name;
+
     select.appendChild(option);
   });
 }
@@ -156,9 +170,11 @@ async function loadProducts() {
 
     if (product.image_url) {
       const img = document.createElement("img");
+
       img.src = product.image_url;
       img.alt = product.name;
       img.className = "w-20 h-20 object-cover rounded-lg";
+
       item.appendChild(img);
     }
 
@@ -171,6 +187,7 @@ async function loadProducts() {
 
     const price = document.createElement("p");
     price.className = "text-sm";
+
     price.textContent = Number(product.price).toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL"
@@ -178,6 +195,7 @@ async function loadProducts() {
 
     const details = document.createElement("p");
     details.className = "text-xs text-espresso/70";
+
     details.textContent =
       `Estoque: ${product.stock} | ${product.active ? "Ativo" : "Inativo"}`;
 
@@ -188,33 +206,40 @@ async function loadProducts() {
     actions.className = "flex gap-2";
 
     const editBtn = document.createElement("button");
+
     editBtn.textContent = "Editar";
     editBtn.className =
       "bg-espresso text-cream rounded-full px-4 py-2 text-sm font-bold";
+
     editBtn.dataset.action = "edit";
     editBtn.dataset.id = product.id;
 
     const deleteBtn = document.createElement("button");
+
     deleteBtn.textContent = "Excluir";
     deleteBtn.className =
       "border border-red-300 text-red-700 rounded-full px-4 py-2 text-sm font-bold";
+
     deleteBtn.dataset.action = "delete";
     deleteBtn.dataset.id = product.id;
 
     actions.append(editBtn, deleteBtn);
     item.appendChild(actions);
+
     productList.appendChild(item);
   });
 }
 
-// Criar botão de cancelar edição
+// Botão cancelar edição
 let cancelButton = document.getElementById("cancelEditBtn");
 
 if (!cancelButton) {
   cancelButton = document.createElement("button");
+
   cancelButton.id = "cancelEditBtn";
   cancelButton.type = "button";
   cancelButton.textContent = "Cancelar edição";
+
   cancelButton.className =
     "border border-espresso/25 rounded-full px-5 py-3 font-semibold hidden";
 
@@ -226,6 +251,7 @@ cancelButton.addEventListener("click", resetForm);
 // Editar ou excluir produto
 productList.addEventListener("click", async (event) => {
   const button = event.target.closest("button[data-action]");
+
   if (!button) return;
 
   const product = productsCache.find(
@@ -240,15 +266,26 @@ productList.addEventListener("click", async (event) => {
 
     document.getElementById("prodName").value = product.name;
     document.getElementById("prodPrice").value = product.price;
-    document.getElementById("prodCategory").value = product.category_id || "";
+
+    document.getElementById("prodCategory").value =
+      product.category_id || "";
+
     document.getElementById("prodStock").value = product.stock;
-    document.getElementById("prodDesc").value = product.description || "";
-    document.getElementById("prodImage").value = "";
+
+    document.getElementById("prodDesc").value =
+      product.description || "";
+
+    imageInput.value = "";
 
     saveButton.textContent = "Salvar alterações";
+
     cancelButton.classList.remove("hidden");
 
-    message(formMsg, "Editando: " + product.name);
+    message(
+      formMsg,
+      "Editando: " + product.name +
+      ". As novas fotos serão adicionadas à galeria."
+    );
 
     productForm.scrollIntoView({
       behavior: "smooth",
@@ -276,7 +313,7 @@ productList.addEventListener("click", async (event) => {
       return;
     }
 
-    if (editingProductId === product.id) {
+    if (String(editingProductId) === String(product.id)) {
       resetForm();
     }
 
@@ -284,22 +321,127 @@ productList.addEventListener("click", async (event) => {
   }
 });
 
-// Cadastro e edição
+// Validar imagens selecionadas
+function validateImages(files) {
+  if (files.length > MAX_IMAGES) {
+    throw new Error(`Selecione no máximo ${MAX_IMAGES} fotos por vez.`);
+  }
+
+  for (const file of files) {
+    if (!file.type.startsWith("image/")) {
+      throw new Error(`O arquivo "${file.name}" não é uma imagem válida.`);
+    }
+
+    if (file.size > MAX_IMAGE_SIZE) {
+      throw new Error(`A foto "${file.name}" ultrapassa o limite de 5 MB.`);
+    }
+  }
+}
+
+// Upload de uma foto
+async function uploadImage(file, productId) {
+  const extension = file.name.split(".").pop().toLowerCase();
+
+  const safeExtension = extension.replace(/[^a-z0-9]/g, "") || "jpg";
+
+  const filePath =
+    `products/${productId}/${Date.now()}-${crypto.randomUUID()}.${safeExtension}`;
+
+  const { error: uploadError } = await db.storage
+    .from(STORAGE_BUCKET)
+    .upload(filePath, file, {
+      cacheControl: "3600",
+      upsert: false,
+      contentType: file.type
+    });
+
+  if (uploadError) {
+    throw new Error(
+      `Erro ao enviar "${file.name}": ${uploadError.message}`
+    );
+  }
+
+  const { data } = db.storage
+    .from(STORAGE_BUCKET)
+    .getPublicUrl(filePath);
+
+  return data.publicUrl;
+}
+
+// Salvar fotos na tabela product_images
+async function saveGalleryImages(productId, imageUrls) {
+  if (!imageUrls.length) return;
+
+  const { data: existingImages, error: readError } = await db
+    .from("product_images")
+    .select("display_order")
+    .eq("product_id", productId)
+    .order("display_order", { ascending: false });
+
+  if (readError) {
+    throw new Error(
+      "Produto salvo, mas não foi possível consultar a galeria: " +
+      readError.message
+    );
+  }
+
+  const nextOrder = existingImages?.length
+    ? existingImages[0].display_order + 1
+    : 0;
+
+  const rows = imageUrls.map((url, index) => ({
+    product_id: productId,
+    image_url: url,
+    display_order: nextOrder + index
+  }));
+
+  const { error: insertError } = await db
+    .from("product_images")
+    .insert(rows);
+
+  if (insertError) {
+    throw new Error(
+      "Produto salvo, mas houve erro ao gravar as fotos na galeria: " +
+      insertError.message
+    );
+  }
+}
+
+// Cadastro e edição de produto
 productForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   saveButton.disabled = true;
-  formMsg.textContent = "Salvando produto...";
 
   try {
     const name = document.getElementById("prodName").value.trim();
-    const price = Number(document.getElementById("prodPrice").value);
-    const category_id = document.getElementById("prodCategory").value;
-    const stock = Number(document.getElementById("prodStock").value);
-    const description = document.getElementById("prodDesc").value.trim();
-    const file = document.getElementById("prodImage").files[0];
 
-    if (!name || !category_id || price < 0 || stock < 0) {
+    const price = Number(
+      document.getElementById("prodPrice").value
+    );
+
+    const category_id =
+      document.getElementById("prodCategory").value;
+
+    const stock = Number(
+      document.getElementById("prodStock").value
+    );
+
+    const description =
+      document.getElementById("prodDesc").value.trim();
+
+    const files = Array.from(imageInput.files || []);
+
+    validateImages(files);
+
+    if (
+      !name ||
+      !category_id ||
+      !Number.isFinite(price) ||
+      price < 0 ||
+      !Number.isFinite(stock) ||
+      stock < 0
+    ) {
       throw new Error("Confira os campos obrigatórios.");
     }
 
@@ -307,33 +449,10 @@ productForm.addEventListener("submit", async (event) => {
 
     if (editingProductId) {
       const oldProduct = productsCache.find(
-        item => item.id === editingProductId
+        item => String(item.id) === String(editingProductId)
       );
 
       image_url = oldProduct?.image_url || null;
-    }
-
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        throw new Error("A imagem deve ter no máximo 5 MB.");
-      }
-
-      const extension = file.name.split(".").pop().toLowerCase();
-      const filePath = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
-
-      const { error: uploadError } = await db.storage
-        .from("nile-products")
-        .upload(filePath, file);
-
-      if (uploadError) {
-        throw new Error("Erro ao enviar foto: " + uploadError.message);
-      }
-
-      const { data: imageData } = db.storage
-        .from("nile-products")
-        .getPublicUrl(filePath);
-
-      image_url = imageData.publicUrl;
     }
 
     const productData = {
@@ -346,21 +465,64 @@ productForm.addEventListener("submit", async (event) => {
       active: editingProductId ? editingProductActive : true
     };
 
-    let result;
+    let productId = editingProductId;
 
     if (editingProductId) {
-      result = await db
+      message(formMsg, "Atualizando produto...");
+
+      const { error } = await db
         .from("products")
         .update(productData)
         .eq("id", editingProductId);
+
+      if (error) {
+        throw new Error("Erro ao atualizar produto: " + error.message);
+      }
     } else {
-      result = await db
+      message(formMsg, "Cadastrando produto...");
+
+      const { data, error } = await db
         .from("products")
-        .insert(productData);
+        .insert(productData)
+        .select("id")
+        .single();
+
+      if (error) {
+        throw new Error("Erro ao cadastrar produto: " + error.message);
+      }
+
+      productId = data.id;
     }
 
-    if (result.error) {
-      throw new Error(result.error.message);
+    if (files.length) {
+      message(formMsg, `Enviando ${files.length} foto(s)...`);
+
+      const uploadedUrls = [];
+
+      for (const file of files) {
+        const url = await uploadImage(file, productId);
+        uploadedUrls.push(url);
+      }
+
+      // Primeira foto enviada passa a ser a imagem principal
+      const newMainImage = uploadedUrls[0];
+
+      const { error: updateImageError } = await db
+        .from("products")
+        .update({
+          image_url: newMainImage
+        })
+        .eq("id", productId);
+
+      if (updateImageError) {
+        throw new Error(
+          "Fotos enviadas, mas houve erro ao definir a imagem principal: " +
+          updateImageError.message
+        );
+      }
+
+      // Todas as fotos são registradas na galeria
+      await saveGalleryImages(productId, uploadedUrls);
     }
 
     message(
@@ -371,6 +533,7 @@ productForm.addEventListener("submit", async (event) => {
     );
 
     resetForm();
+
     await loadProducts();
 
   } catch (error) {
@@ -388,6 +551,7 @@ db.auth.getSession().then(async ({ data }) => {
     } catch (error) {
       loginPanel.classList.remove("hidden");
       adminPanel.classList.add("hidden");
+
       message(loginMsg, error.message, true);
     }
   }
